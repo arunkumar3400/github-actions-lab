@@ -6,5 +6,3 @@ RUN rm -rf /usr/share/nginx/html/*
 
 # Expose port 80 to access via browser
 EXPOSE 80
-
-# Start Nginx (default command already defined in base image)
