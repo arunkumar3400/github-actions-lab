@@ -1,0 +1,6 @@
+https://docs.docker.com/reference/cli/docker/buildx/build/
+OPTIONS: These are flags that let you control different aspects of the build process.
+PATH | URL: This specifies the build context, which can be a folder on your local system or a Git repository where the Docker setup is located.
+
+'-t, or --tag': This option lets you tag the image with a name and version (formatted as 'name:tag'). If you don’t provide a tag, Docker defaults to `:latest`.
+ Command: docker build -t myapp:1.0 
