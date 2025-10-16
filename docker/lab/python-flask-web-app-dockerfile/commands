@@ -1,0 +1,11 @@
+Run Commands
+
+Step 1 – Build the Docker image
+docker build -t flaskapp-prod .
+
+Step 2 – Run the container
+docker run -d -p 8080:8080 flaskapp-prod
+
+
+Step 3 – Test in browser
+Open: http://localhost:8080
