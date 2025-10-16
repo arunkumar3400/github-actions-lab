@@ -1,0 +1,11 @@
+Build single-stage image
+docker build -f Dockerfile.single -t express-single:1.0 .
+
+
+Build multi-stage image
+docker build -f Dockerfile.multi -t express-multi:1.0 .
+
+3. Compare Image Sizes
+docker images | grep express
+
+ ***************  Caculate the Percentage reduction of image size  ***************
