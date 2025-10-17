@@ -1,0 +1,3 @@
+Single Stage: The image size varies depending on several factors, such as the choice of base image and the number of additional packages included.
+
+Multi Stage: The image size remains consistent regardless of the base image or additional packages added during runtime. It is primarily determined by the final layer’s selected image and the binaries included during compile time.
