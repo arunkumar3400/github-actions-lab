@@ -1,0 +1,45 @@
+docker run -d   -p 3000:3000   -v $(pwd):/usr/src/app   -w /usr/src/app   --name bindmnt_4   node:18   npm start
+
+docker logs bindmnt_4
+
+curl http://localhost:3000
+
+ehco "new text file" > bindmounttxt.txt
+
+docker exec -it bindmnt_4 bash
+
+cat bindmounttxt.txt
+
+vi bindmounttxt.txt
+
+apt update && apt install -y vim
+
+docker run -d -p 8080:80 --name my-nginx nginx
+
+curl http://localhost:8080
+
+docker exec -it my-nginx bash
+
+/usr/share/nginx/html
+
+
+**** To Serve Your Own HTML Page ****
+
+mywebsite/
+└── index.html
+
+<!DOCTYPE html>
+<html>
+  <head><title>Hello Docker!</title></head>
+  <body><h1>Welcome to My Nginx Site</h1></body>
+</html>
+
+
+docker run -d -p 8080:80 \
+  -v $(pwd)/html:/usr/share/nginx/html \
+  --name my-nginx \
+  nginx
+
+
+
+  

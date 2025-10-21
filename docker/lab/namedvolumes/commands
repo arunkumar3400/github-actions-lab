@@ -1,0 +1,39 @@
+docker volume create mysql-data
+
+docker run -d \
+  --name my-mysql \
+  -e MYSQL_ROOT_PASSWORD=root123 \
+  -v mysql-data:/var/lib/mysql \
+  mysql:8
+
+  docker volume ls
+
+Remove container and reattach volume
+
+docker rm -f my-mysql
+  docker run -d --name my-mysql2 -e MYSQL_ROOT_PASSWORD=root123 -v mysql-data:/var/lib/mysql mysql:8
+
+Log into the MySQL container
+  docker exec -it my-mysql mysql -uroot -proot123
+
+Inside MySQL prompt, run:
+    SHOW DATABASES;
+    CREATE DATABASE companydb;
+    USE companydb;
+    CREATE TABLE employees (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(50));
+    INSERT INTO employees (name) VALUES ('Alice'), ('Bob');
+    SELECT * FROM employees;
+    EXIT;
+
+Step 4️ — Remove the container
+Stop and remove it:
+    docker stop my-mysql
+    docker rm my-mysql
+
+Step 5️ — Run a new container using the same volume
+  docker run -d \
+  --name my-mysql2 \
+  -e MYSQL_ROOT_PASSWORD=root123 \
+  -v mysql-data:/var/lib/mysql \
+  mysql:8
+

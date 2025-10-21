@@ -1,0 +1,13 @@
+Example 3️ : Sharing Data Between Two Containers
+Create shared volume
+docker volume create shared-vol
+
+Run producer container
+docker run -d --name writer -v shared-vol:/data busybox sh -c "while true; do date >> /data/time.log; sleep 5; done"
+
+Run consumer container
+  docker run -it --name reader -v shared-vol:/data busybox tail -f /data/time.log
+
+  → The second container will continuously show timestamps being written by the first container.
+Both share the same persistent storage.
+  
