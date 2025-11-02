@@ -1,0 +1,121 @@
+Before showing the convenience of docker compose up, it’s smart to first demonstrate how much manual work is needed without Compose.
+Below is a clean, step-by-step list of all the individual Docker CLI commands you’d normally have to run for the same app (for example, your Flask + PostgreSQL app).
+
+1. Build the Application Image
+docker build -t flask-app .
+
+
+-t flask-app tags the image with a name.
+
+. tells Docker to use the Dockerfile in the current directory.
+
+2. Create a Network (So Containers Can Talk)
+docker network create flask-network
+
+
+This is needed so your Flask container and PostgreSQL container can communicate.
+
+Without Compose, you must create and manage this manually.
+
+3. Run the Database Container
+docker run -d \
+  --name postgres_db \
+  --network flask-network \
+  -e POSTGRES_USER=admin \
+  -e POSTGRES_PASSWORD=admin123 \
+  -e POSTGRES_DB=mydb \
+  -v pgdata:/var/lib/postgresql/data \
+  -p 5432:5432 \
+  postgres:13
+
+What happens here:
+-d → run detached
+--name postgres_db → assign container name
+--network flask-network → connect to the same network
+-e → environment variables for credentials
+-v pgdata:/var/lib/postgresql/data → persistent data volume
+-p 5432:5432 → map PostgreSQL port to the host
+
+4. Initialize the Database (Optional Step)
+If you have an init.sql script:
+docker cp init.sql postgres_db:/docker-entrypoint-initdb.d/
+
+Then restart the container if needed.
+
+5. Run the Flask Application Container
+docker run -d \
+  --name flask_app \
+  --network flask-network \
+  -p 5000:5000 \
+  -e DATABASE_HOST=postgres_db \
+  -e DATABASE_USER=admin \
+  -e DATABASE_PASSWORD=admin123 \
+  -e DATABASE_NAME=mydb \
+  flask-app
+
+What happens here:
+--network flask-network → allows Flask to reach Postgres by name (postgres_db)
+Environment variables provide connection details
+Port 5000 exposes Flask to your host system
+
+6. Verify Everything Is Running
+docker ps
+
+Access Flask at:
+http://localhost:5000
+
+And connect to Postgres with:
+docker exec -it postgres_db psql -U admin -d mydb
+
+7. The Compose Advantage
+
+Now you can explain that all of the above steps (7 + commands!) can be replaced by a single file and one command:
+
+docker-compose.yml
+version: '3.9'
+
+services:
+  db:
+    image: postgres:13
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: mydb
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - flask-network
+
+  web:
+    build: .
+    depends_on:
+      - db
+    ports:
+      - "5000:5000"
+    environment:
+      DATABASE_HOST: db
+      DATABASE_USER: admin
+      DATABASE_PASSWORD: admin123
+      DATABASE_NAME: mydb
+    networks:
+      - flask-network
+
+volumes:
+  pgdata:
+
+networks:
+  flask-network:
+
+Then just run:
+
+docker compose up -d
+
+
+That one command automatically:
+
+Builds your image
+Creates a network
+Starts both containers
+Mounts volumes
+Sets environment variables
+Handles startup order
