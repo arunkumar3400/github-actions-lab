@@ -1,0 +1,82 @@
+Overview
+
+We’ll create a very small web app:
+
+// app.js
+const http = require("http");
+const port = process.env.PORT || 8080;
+
+const server = http.createServer((req, res) => {
+  res.end("Hello from Docker!");
+});
+
+server.listen(port, () => {
+  console.log(`Server running on port ${port}`);
+});
+
+1. Regular Dockerfile (Single-Stage Build)
+
+Dockerfile.regular
+
+# Use full Node image (contains OS, package manager, tools)
+FROM node:18
+
+# Create app directory
+WORKDIR /usr/src/app
+
+# Copy files
+COPY package*.json ./
+RUN npm install
+
+COPY . .
+
+# Expose port and run app
+EXPOSE 8080
+CMD ["node", "app.js"]
+
+
+Build & run:
+
+docker build -t node-regular -f Dockerfile.regular .
+docker run -d -p 8080:8080 --name reg node-regular
+
+
+Check image size:
+
+docker images node-regular
+
+
+~1 GB typical size
+
+2. Multi-Stage Distroless Dockerfile
+
+Dockerfile.distroless
+
+# Stage 1: Build app using Node
+FROM node:18 AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm install --production
+COPY . .
+
+# Stage 2: Use Google distroless image
+FROM gcr.io/distroless/nodejs18
+WORKDIR /app
+COPY --from=build /app /app
+
+EXPOSE 8080
+CMD ["app.js"]
+
+
+Build & run:
+
+docker build -t node-distroless -f Dockerfile.distroless .
+docker run -d -p 8081:8080 --name dist node-distroless
+
+
+Check image size:
+
+docker images node-distroless
+
+
+~130 MB typical size (much smaller)
