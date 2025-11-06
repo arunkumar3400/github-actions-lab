@@ -1,0 +1,64 @@
+Solution 2 (.env toggle) example, now with explicit container names for clarity 
+
+docker-compose.yml
+version: "3.9"
+
+services:
+  web:
+    image: nginx:alpine
+    container_name: web-service
+    ports:
+      - "8080:80"
+
+  db:
+    image: postgres:14
+    container_name: db-service
+    environment:
+      POSTGRES_PASSWORD: example
+
+  cache:
+    image: redis:alpine
+    container_name: cache-service
+
+  worker:
+    image: busybox
+    container_name: worker-service
+    command: ["sh", "-c", "echo 'Worker running'; sleep 3600"]
+    deploy:
+      replicas: ${RUN_WORKER:-0}  # controlled by .env variable
+
+.env
+RUN_WORKER=0
+
+Run normally (worker skipped)
+docker compose up -d
+
+
+Output:
+
+[+] Running 3/3
+ ⠿ Container web-service     Started
+ ⠿ Container db-service      Started
+ ⠿ Container cache-service   Started
+
+
+worker-service will not appear (replicas=0).
+
+Enable and run worker later
+export RUN_WORKER=1
+docker compose up -d
+
+
+Output:
+
+[+] Running 1/1
+ ⠿ Container worker-service  Started
+
+
+Now you can clearly identify containers by name with:
+
+docker ps --format "table {{.Names}}\t{{.Status}}"
+
+
+Easy to verify which containers are running or skipped
+No need to manually list all the services
