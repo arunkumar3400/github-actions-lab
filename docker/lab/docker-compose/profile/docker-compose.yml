@@ -1,0 +1,16 @@
+version: "3.9"
+
+services:
+  web:
+    image: nginx:alpine
+
+  db:
+    image: postgres:14
+
+  cache:
+    image: redis:alpine
+
+  worker:
+    image: busybox
+    command: ["sh", "-c", "echo 'Worker running'; sleep 3600"]
+    profiles: ["worker"]   # 👈 excluded from default start
