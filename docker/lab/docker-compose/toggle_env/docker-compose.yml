@@ -1,0 +1,25 @@
+version: "3.9"
+
+services:
+  web:
+    image: nginx:alpine
+    container_name: web-service
+    ports:
+      - "8080:80"
+
+  db:
+    image: postgres:14
+    container_name: db-service
+    environment:
+      POSTGRES_PASSWORD: example
+
+  cache:
+    image: redis:alpine
+    container_name: cache-service
+
+  worker:
+    image: busybox
+    container_name: worker-service
+    command: ["sh", "-c", "echo 'Worker running'; sleep 3600"]
+    deploy:
+      replicas: ${RUN_WORKER:-0}  # 👈 controlled by .env variable
