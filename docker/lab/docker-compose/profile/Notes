@@ -1,0 +1,34 @@
+Use Profiles (Recommended, cleanest way)
+
+You can group services or exclude some by default.
+
+Example
+version: "3.9"
+
+services:
+  web:
+    image: nginx:alpine
+
+  db:
+    image: postgres:14
+
+  cache:
+    image: redis:alpine
+
+  worker:
+    image: busybox
+    command: ["sh", "-c", "echo 'Worker running'; sleep 3600"]
+    profiles: ["worker"]   # excluded from default start
+
+Run normally (skips worker)
+docker compose up -d
+
+
+Starts: web, db, cache
+Skips: worker
+
+Start only the skipped one later
+docker compose --profile worker up -d
+
+
+✅ Starts the worker and attaches to the same network.
