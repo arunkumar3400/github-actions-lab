@@ -22,4 +22,4 @@ services:
     container_name: worker-service
     command: ["sh", "-c", "echo 'Worker running'; sleep 3600"]
     deploy:
-      replicas: ${RUN_WORKER:-0}  # 👈 controlled by .env variable
+      replicas: ${RUN_WORKER:-0}  # controlled by .env variable
