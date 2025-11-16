@@ -1,0 +1,221 @@
+Project Structure
+==================
+docker-compose-demo/
+│
+├── app/
+│   ├── app.py
+│   ├── requirements.txt
+│   └── Dockerfile
+│
+├── init.sql
+└── docker-compose.yml
+
+1.Flask App Code (app/app.py)
+=============================
+This version uses Redis (if enabled) for caching user queries.
+
+from flask import Flask, request, jsonify
+import mysql.connector
+import redis
+import os
+import json
+
+app = Flask(__name__)
+
+# Database config
+db_config = {
+    'host': os.environ.get('MYSQL_HOST', 'db'),
+    'user': os.environ.get('MYSQL_USER', 'root'),
+    'password': os.environ.get('MYSQL_PASSWORD', 'root'),
+    'database': os.environ.get('MYSQL_DATABASE', 'flaskdb')
+}
+
+# Optional Redis cache setup
+redis_host = os.environ.get('REDIS_HOST', None)
+cache = None
+if redis_host:
+    cache = redis.Redis(host=redis_host, port=6379, decode_responses=True)
+    print(f"Redis cache connected at {redis_host}:6379")
+else:
+    print("Redis not configured, caching disabled.")
+
+@app.route('/')
+def home():
+    return "Flask + MySQL + (optional Redis) Demo "
+
+@app.route('/add', methods=['POST'])
+def add_user():
+    data = request.get_json()
+    conn = mysql.connector.connect(**db_config)
+    cursor = conn.cursor()
+    cursor.execute("INSERT INTO users (name) VALUES (%s)", (data['name'],))
+    conn.commit()
+    cursor.close()
+    conn.close()
+    # Clear cache after data change
+    if cache:
+        cache.delete('users')
+    return jsonify({"message": f"User {data['name']} added successfully!"})
+
+@app.route('/users')
+def list_users():
+    # Try cache first
+    if cache and cache.exists('users'):
+        print("Returning cached data")
+        return jsonify(json.loads(cache.get('users')))
+
+    conn = mysql.connector.connect(**db_config)
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM users")
+    users = cursor.fetchall()
+    cursor.close()
+    conn.close()
+
+    # Store in cache
+    if cache:
+        cache.set('users', json.dumps(users))
+    return jsonify(users)
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000)
+
+2. App Requirements (app/requirements.txt)
+============================================
+flask
+mysql-connector-python
+redis
+
+3. App Dockerfile (app/Dockerfile)
+==================================
+FROM python:3.9-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+
+COPY . .
+
+EXPOSE 5000
+CMD ["python", "app.py"]
+
+4 Database Initialization Script (init.sql)
+=============================================
+CREATE DATABASE IF NOT EXISTS flaskdb;
+USE flaskdb;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100)
+);
+
+5. Docker Compose File (docker-compose.yml)
+===========================================
+version: "3.9"
+
+services:
+  web:
+    build: ./app
+    container_name: flask_web
+    ports:
+      - "5000:5000"
+    environment:
+      MYSQL_HOST: db
+      MYSQL_USER: root
+      MYSQL_PASSWORD: root
+      MYSQL_DATABASE: flaskdb
+      REDIS_HOST: redis
+    depends_on:
+      - db
+    profiles: ["default", "cache"]  # runs with or without cache
+
+  db:
+    image: mysql:8
+    container_name: mysql_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: flaskdb
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  redis:
+    image: redis:alpine
+    container_name: redis_cache
+    ports:
+      - "6379:6379"
+    profiles: ["cache"]  # only runs when 'cache' profile is activated
+
+volumes:
+  db_data:
+
+6.Running the Application
+=========================
+➤ Run Without Redis (Default)
+docker compose up --build
+
+
+Starts only:
+===========
+Flask (web)
+
+MySQL (db)
+
+ ******************* Redis will not start. *****************
+
+➤ Run With Redis (Cache Enabled)
+docker compose --profile cache up --build
+
+
+Starts:
+======
+Flask (web)
+
+MySQL (db)
+
+Redis (redis)
+
+7. Test the Application
+Add a User:
+curl -X POST -H "Content-Type: application/json" \
+     -d '{"name":"Alice"}' http://localhost:5000/add
+
+Get Users:
+curl http://localhost:5000/users
+
+
+If Redis is running, subsequent calls will serve from cache:
+
+Returning cached data
+
+Demonstrate Data Persistence
+============================
+Stop and restart:
+
+docker compose down
+docker compose up -d
+
+
+Then check:
+
+curl http://localhost:5000/users
+
+
+MySQL data remains (because of the named volume db_data).
+=======================================================
+How Profiles Work
+------------------
+Profile	Description
+default	Runs base services (web + db)
+cache	Adds Redis for caching when enabled
+
+You can list available profiles:
+--------------------------------
+docker compose config --profiles
+
+
+Output:
+
+default
+cache
