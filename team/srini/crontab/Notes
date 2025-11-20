@@ -1,0 +1,100 @@
+Make the script executable
+chmod +x /usr/local/bin/process_capture.sh
+
+Add to cronjob
+
+Edit cron:
+crontab -e
+
+For example, run every 5 minutes:
+*/5 * * * * /usr/local/bin/process_capture.sh
+
+Or run daily at 2 AM:
+0 2 * * * /usr/local/bin/process_capture.sh
+
+Verify the cron job is installed
+crontab -l
+
+
+1. Check the cron log (most accurate)
+On RHEL, CentOS, Rocky, Alma, Amazon Linux
+
+Cron logs are in:
+
+/var/log/cron
+
+
+Check logs live:
+
+tail -f /var/log/cron
+
+
+Or search for your script:
+
+grep process_capture /var/log/cron
+
+
+You should see lines like:
+
+CRON[12345]: (root) CMD (/usr/local/bin/process_capture.sh)
+
+
+Every 5 minutes.
+
+2. Check syslog (Ubuntu / Debian)
+grep CRON /var/log/syslog
+
+3. Check using crontab -l
+
+Confirm your job is installed:
+crontab -l
+
+You should see:
+*/5 * * * * /usr/local/bin/process_capture.sh
+
+4. Check output/log directory timestamps
+If your script writes logs to:
+
+/var/log/process-capture/
+
+Run:
+ls -ltr /var/log/process-capture
+
+
+You should see new files being generated every 5 minutes.
+
+5. Use systemctl status crond
+
+Ensure cron is running:
+RHEL/CentOS:
+systemctl status crond
+
+Ubuntu:
+systemctl status cron
+
+===================================================================================================================================================
+
+Recommended Script to Debug Cron
+
+Modified script:
+
+#!/bin/bash
+echo "Cron started at $(date)"
+/bin/ps aux | head -3
+echo "Cron finished at $(date)"
+
+
+Then check:
+cat chronoutput.log
+
+
+This will confirm cron is fully working.
+
+Correct Cron Entry (keep yours same)
+*/1 * * * * /root/ws/demo-project/samplecrontabfile.sh >> /root/ws/demo-project/chronoutput.log 2>&1
+
+Adding 2>&1 helps catch errors.
+
+
+
+
