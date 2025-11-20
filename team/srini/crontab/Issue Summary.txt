@@ -1,0 +1,6 @@
+Issue Summary : Cron job trigerred on the mentioned schedule, but the script is not executed
+The command which used in crontab
+31 0 * * 4 /bin/bash /home/sriniksv/git/lab1/samplecrontabfile.sh >> /home/sriniksv/git/lab1/chronoutput.log
+
+The shell script which i used
+ps aux > crontaboutput
