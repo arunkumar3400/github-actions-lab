@@ -1,0 +1,62 @@
+Real-Time Demo:
+________________________________________
+Demo 1: Soft Reset
+
+Purpose: Undo last commit but keep the changes staged.
+
+Step 1 — Create & commit file
+echo "hello" > demo.txt
+git add demo.txt
+git commit -m "added demo.txt"
+
+Step 2 — Undo last commit
+git reset --soft HEAD~1
+
+Step 3 — Show result
+git status
+
+Output should show demo.txt staged.
+Use case:
+✔ Fix commit message
+✔ Add more files before committing again
+________________________________________
+Demo 2: Mixed Reset
+Purpose: Unstage files while keeping changes in working copy.
+
+Step 1 — Create file & stage it
+echo "test" > test.txt
+git add test.txt
+
+Step 2 — Unstage the file
+git reset test.txt
+(or: git reset --mixed HEAD)
+
+Step 3 — Check status
+git status
+
+test.txt is now “modified but unstaged”.
+Use case:
+✔ Accidental git add .
+________________________________________
+Demo 3: Hard Reset
+
+Purpose: Completely delete all changes and revert project to a previous commit.
+
+Step 1 — Make changes
+echo "bad changes" > bad.txt
+git add .
+git commit -m “hard reset”
+ls -ltr
+
+Step 2 — Reset everything (⚠ dangerous)
+git reset --hard HEAD~1
+ls -tlr 
+
+Step 3 — Verify
+ls
+bad.txt disappears.
+
+Use case:
+✔ Undo experiments
+✔ Fix broken working tree
+✔ Clean reset before new work
