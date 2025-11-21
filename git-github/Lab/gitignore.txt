@@ -1,0 +1,16 @@
+Add .gitignore
+---------------
+echo "*.log" >> .gitignore
+echo "temp/" >> .gitignore
+git add .gitignore
+git commit -m "Added .gitignore"
+git push
+
+Create a temp file and verify Git ignores it
+mkdir temp
+echo "hello" > temp/test.txt
+git status
+************ You will see nothing to commit — because .gitignore ignored the folder. ************
+
+
+
