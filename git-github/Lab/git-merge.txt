@@ -1,0 +1,131 @@
+Hands-on Git Merge Lab
+
+🧪 Pre-requisites
+
+Initialize a local repo:
+mkdir git-merge-lab
+cd git-merge-lab
+git init
+
+
+Create base file:
+echo "Welcome to Git Merge Lab" > app.txt
+git add .
+git commit -m "Initial commit"
+
+Task 1 — Simple Fast-Forward Merge
+==================================
+Goal: Understand merging when no new commits exist in the target branch.
+
+Steps:
+Create a new branch:
+git checkout -b feature-header
+
+Modify file:
+echo "Header implemented" >> app.txt
+git commit -am "Added header"
+
+
+Switch back to main and merge:
+git checkout main
+git merge feature-header
+
+
+Verify output:
+cat app.txt
+
+Expected outcome: Branch merges without merge commit.
+
+Task 2 — 3-Way Merge With Merge Commit
+======================================
+Goal: Understand normal merge when both branches have new commits.
+
+Continue from main:
+git checkout -b feature-footer
+
+
+Modify file:
+echo "Footer implemented" >> app.txt
+git commit -am "Added footer"
+
+Switch back to main, add a different update:
+echo "Main update" >> app.txt
+git commit -am "Updated main before merge"
+
+Merge feature branch:
+git merge feature-footer
+
+Expected outcome: Git generates new merge commit.
+
+Task 3 — Merge Conflict Practice
+=================================
+Goal: Understand and resolve merge conflicts.
+
+Create two branches from main:
+git checkout -b feature-A
+
+Update same line in feature A:
+echo "Version A change" > conflict.txt
+git add .
+git commit -m "A change"
+
+Switch to main & create conflicting update:
+git checkout main
+echo "Version MAIN change" > conflict.txt
+git commit -m "Main change"
+
+Merge feature:
+git merge feature-A
+
+Git will show conflict in conflict.txt.
+
+Manually edit file to resolve:
+Resolved version line
+
+
+Finish merge:
+git add conflict.txt
+git commit
+
+Expected outcome: Conflict learned + manual resolution.
+
+Task 4 — Abort a Merge
+=======================
+Goal: Learn how to stop a merge when things go wrong.
+
+Follow the same Task 3 until conflict occurs.
+Instead of resolving, run:
+
+git merge --abort
+
+Expected outcome: Repo returns to pre-merge state.
+
+Task 5 — Merge Strategy Assignment
+==================================
+Goal: Understand merge decisions.
+
+Scenario:
+main → production code
+release → candidate for release
+hotfix-101 → urgent fix
+feature-payments → new feature still under development
+
+Task: Decide the correct merge order:
+
+Branch	When to merge
+hotfix-101	Immediately to main and then back-merge to release
+feature-payments	Merge to main only after QA approves
+release	Merge to main during release time
+
+Commands to practice:
+
+git checkout release
+git merge hotfix-101
+
+git checkout main
+git merge hotfix-101
+
+git checkout main
+git merge release
+
+Outcome: Learning branching + merge strategy for real projects.
