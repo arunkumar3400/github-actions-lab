@@ -1,0 +1,77 @@
+Git Stash
+==========
+
+Lab 1 — Save Unfinished Work & Switch Branch
+*********************************************
+Objective: Practice stashing uncommitted work before switching branches.
+
+Steps
+Create a new branch and switch:
+git checkout -b feature/login
+
+Create a file and add code:
+echo "Login page UI development in progress" > login.txt
+
+Stage partially:
+git add login.txt
+
+Now try to switch to main:
+git checkout main
+
+Git will stop you.
+Stash work:
+git stash
+
+Now switch to main:
+git checkout main
+
+Expected Result
+Branch switch succeeds without committing
+
+Running git stash list shows 1 stash entry
+
+Lab 2 — Restore Stash
+**********************
+Objective: Restore unfinished changes and continue work.
+
+Steps
+From Lab 1, return to your branch:
+git checkout feature/login
+
+Bring back changes:
+git stash pop
+
+Expected Result
+login.txt should appear with previous content
+
+git stash list should show empty (after pop)
+
+Lab 3 — Multiple Stashes & Selective Apply
+*******************************************
+Objective: Store multiple stashes and apply a specific one.
+
+Steps
+
+Add commit:
+echo "feature 1 WIP" > f1.txt
+git add .
+git stash
+
+
+Second stash:
+echo "feature 2 WIP" > f2.txt
+git add .
+git stash
+
+
+Check list:
+git stash list
+
+
+Apply ONLY the first stash (not most recent):
+git stash apply stash@{1}
+
+Expected Result
+Only f1.txt change should reappear
+
+stash@{0} should remain untouched
