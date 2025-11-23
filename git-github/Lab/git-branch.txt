@@ -1,0 +1,62 @@
+Git Branch:
+***********
+
+These labs are designed to improve branching confidence step-by-step, from basics to real-time use cases.
+
+Lab 1 — Create & Switch Branch
+===================================
+Goal: Understand branch creation and navigation
+
+Clone repository or create a new folder
+
+Initialize Git
+git init
+
+Create a branch
+git branch feature/homepage
+
+Switch to that branch
+git checkout feature/homepage
+
+
+Add a file:
+echo "Homepage UI WIP" > home.txt
+git add .
+git commit -m "Initial homepage development"
+
+
+Expected Output
+Branch created, commit is only on feature/homepage, not on main.
+
+Lab 2 — Parallel Development Simulation
+========================================
+Goal: Practice multiple feature branches
+
+Create another branch from main:
+git checkout main
+git checkout -b feature/login
+
+
+Add file login.txt and commit.
+Switch back to feature/homepage and continue work.
+
+Verification
+Use:
+git log --oneline --decorate --graph --all
+
+to visualize divergence.
+
+Lab 3 — Merge Branch to Main
+===============================
+Goal: Learn to merge completed feature
+
+Switch to main:
+git checkout main
+
+Merge:
+git merge feature/homepage
+
+
+Observe fast-forward merge.
+
+🛑 If conflict occurs, resolve manually and commit.
