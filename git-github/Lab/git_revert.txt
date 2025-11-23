@@ -1,0 +1,83 @@
+Total Exercises: 5 (From Basic → Intermediate → Real-Time Issue Simulation)
+
+Lab 1 — Simple Revert
+=====================
+Objective: Undo a wrong commit safely.
+Steps
+Create and enter a new directory:
+mkdir git-revert-lab && cd git-revert-lab
+
+Initialize Git:
+git init
+
+Create a file:
+echo "Line 1" > notes.txt
+git add .
+git commit -m "Added Line 1"
+
+Add one more line by mistake:
+echo "Wrong Content" >> notes.txt
+git add .
+git commit -m "Added wrong content"
+
+
+Now revert the second commit:
+git log --oneline
+git revert <commit-id-of-wrong-content>
+
+Expected Result
+notes.txt should contain only:
+Line 1
+A new commit should appear in git log with message:
+
+Revert "Added wrong content"
+
+Lab 2 — Revert Multiple Commits
+===============================
+Objective: Revert a range of commit changes.
+
+Steps
+
+Add 3 commits:
+echo "A" >> test.txt && git add . && git commit -m "Added A"
+echo "B" >> test.txt && git add . && git commit -m "Added B"
+echo "C" >> test.txt && git add . && git commit -m "Added C"
+
+Revert commit "B" only, without touching A and C:
+git revert <commit-id-of-B>
+
+Expected Result
+File content should be:
+
+A
+C
+
+No commit history deleted.
+
+Lab 3 — Revert a Commit Already Pushed
+=======================================
+Objective: Undo a commit in a shared (remote) branch.
+
+Steps
+
+Create a GitHub repo and push the lab files:
+git remote add origin <your_repo_url>
+git push origin main
+
+
+Add a wrong commit (ex: remove a file)
+rm notes.txt
+git add .
+git commit -m "Deleted notes.txt by mistake"
+git push origin main
+
+
+Now revert the commit:
+git revert <commit-id>
+git push origin main
+
+Expected Result
+
+A new commit restores notes.txt
+
+CI/CD (if configured) does NOT fail because history was untouched
