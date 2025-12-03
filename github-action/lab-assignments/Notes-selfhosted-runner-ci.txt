@@ -1,0 +1,73 @@
+Create & Configure a Self-Hosted Runner (MANDATORY)
+===================================================
+pre-requisites: create a EC2 instance in AWS and create your own self-hosted runner inside an EC2 instance.
+
+1 — Launch EC2 Instance
+-----------------------
+Requirements:
+
+Amazon Linux 2 / Amazon Linux 2023
+t2.micro
+Port 22 open (SSH)
+Docker installed
+Node.js/Python optional
+
+2 — Install Docker
+------------------
+Run:
+sudo yum install docker -y
+sudo service docker start
+sudo usermod -aG docker ec2-user
+newgrp docker
+
+
+Verify:
+docker ps
+
+3 — Register the EC2 as GitHub Self-Hosted Runner
+------------------------------------------------
+On GitHub:
+
+Repo → Settings → Actions → Runners → New self-hosted runner
+
+
+Choose:
+OS: Linux
+Architecture: x64
+
+GitHub will show commands like:
+mkdir actions-runner && cd actions-runner
+curl -o actions-runner-linux-x64-2.308.0.tar.gz -L https://github.com/actions/...
+tar xzf actions-runner-linux-x64-2.308.0.tar.gz
+./config.sh --url https://github.com/<your-repo> --token <TOKEN>
+
+
+Create a Systemd Service (Important for EC2)
+---------------------------------------------
+This allows the runner to auto-start after reboot.
+
+sudo ./svc.sh install
+sudo ./svc.sh start
+
+Check service status:
+----------------------
+sudo systemctl status actions.runner*
+
+
+If service is active → runner is ready.
+
+Verify runner:
+
+Repo → Settings → Actions → Runners → Online
+
+
+✔ The runner must show “online” before continuing.
+
+4 — Validate Runner Can Run Docker
+-----------------------------------
+Inside runner EC2:
+docker images
+docker run hello-world
+
+
+If "hello-world" runs, the runner works.
