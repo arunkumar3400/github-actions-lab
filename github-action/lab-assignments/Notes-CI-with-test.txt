@@ -1,6 +1,9 @@
 GitHub Actions Workflow (.github/workflows/ci.yml)
 ==================================================
 
+Create file:
+.github/workflows/ci.yml
+
 This workflow:
 
 ✔ Runs on push
@@ -9,5 +12,17 @@ This workflow:
 ✔ Builds Docker image
 ✔ Pushes to DockerHub
 
-Create file:
-.github/workflows/ci.yml
+
+Push changes to GitHub
+======================
+git add .
+git commit -m "Add NodeJS sample app, Dockerfile, CI workflow"
+git push origin main
+
+
+GitHub Actions will immediately:
+-------------------------------
+✔ Install Node
+✔ Run Jest test cases
+✔ Build Docker image
+✔ Push to DockerHub
