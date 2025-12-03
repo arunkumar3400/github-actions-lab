@@ -71,3 +71,44 @@ docker run hello-world
 
 
 If "hello-world" runs, the runner works.
+
+***********************************************************************************************************************************************************************************************************
+
+============================
+Configure GitHub Secrets
+============================
+
+Under:
+
+Repo → Settings → Secrets → Actions
+
+
+Add:
+
+Secret Name	            Purpose
+DOCKERHUB_USERNAME	  Docker Hub username
+DOCKERHUB_TOKEN	      Docker Hub PAT
+TARGET_SERVER	        EC2 public IP
+TARGET_SSH_USER	      SSH user (ec2-user)
+TARGET_SSH_KEY	      EC2 private key
+
+
+============================
+CI/CD Workflow (Assignment)
+============================
+Participants must create: (refer: https://github.com/isavara/devops/blob/main/github-action/lab-assignments/remote-deployment.yaml)
+
+.github/workflows/deploy.yml
+
+
+Workflow Requirements:
+
+✔ Trigger on push: main
+✔ Use self-hosted runner (runs-on: self-hosted)
+✔ Build Docker image
+✔ Push to Docker Hub
+✔ Login to EC2 using SSH
+✔ Pull latest image
+✔ Stop/remove old container
+✔ Run new container on port 8080
+✔ Print timestamps
