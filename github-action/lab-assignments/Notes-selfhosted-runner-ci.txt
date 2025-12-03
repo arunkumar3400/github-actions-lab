@@ -96,9 +96,7 @@ TARGET_SSH_KEY	      EC2 private key
 ============================
 CI/CD Workflow (Assignment)
 ============================
-Participants must create: (refer: https://github.com/isavara/devops/blob/main/github-action/lab-assignments/remote-deployment.yaml)
-
-.github/workflows/deploy.yml
+create .github/workflows/deploy.yml (refer: https://github.com/isavara/devops/blob/main/github-action/lab-assignments/remote-deployment.yaml)
 
 
 Workflow Requirements:
