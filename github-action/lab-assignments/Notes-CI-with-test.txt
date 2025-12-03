@@ -1,0 +1,13 @@
+GitHub Actions Workflow (.github/workflows/ci.yml)
+==================================================
+
+This workflow:
+
+✔ Runs on push
+✔ Installs Node
+✔ Runs tests
+✔ Builds Docker image
+✔ Pushes to DockerHub
+
+Create file:
+.github/workflows/ci.yml
