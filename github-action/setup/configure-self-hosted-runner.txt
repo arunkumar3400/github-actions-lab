@@ -1,0 +1,81 @@
+Step-by-Step Guide — Use EC2 as GitHub Actions Runner
+===================================================
+
+Install Required Dependencies (Amazon Linux 2023)
+-------------------------------------------------
+
+Run these as root or sudo:
+sudo dnf update -y
+sudo dnf install -y tar gzip git
+
+Create a Directory for GitHub Runner:
+mkdir -p ~/actions-runner
+cd ~/actions-runner
+
+
+Download the Latest GitHub Runner Binary:
+Get the latest version dynamically:
+LATEST=$(curl -s https://api.github.com/repos/actions/runner/releases/latest | grep browser_download_url | grep linux-x64 | cut -d '"' -f 4)
+wget $LATEST
+
+Extract:
+tar xzf actions-runner-linux-x64-*.tar.gz
+
+Install Dependencies
+--------------------
+
+sudo dnf install -y \
+    dotnet-sdk-8.0 \
+    lttng-ust \
+    libicu \
+    zlib \
+    openssl
+	
+	
+	
+sudo dnf install -y aspnetcore-runtime-8.0
+
+
+sudo dnf install -y \
+    lttng-ust \
+    libicu \
+    zlib \
+    openssl \
+    icu
+
+
+
+dotnet --version
+
+Generate Runner Token from GitHub:
+-----------------------------------
+Go to your repository or org:
+Settings → Actions → Runners → New self-hosted runner → Linux
+
+You will see output like:
+./config.sh --url https://github.com/<org>/<repo> --token <TOKEN>
+
+Copy it.
+
+
+Configure the Runner:
+Paste the config command from GitHub:
+
+Example:
+./config.sh --url https://github.com/my-org/my-repo --token ABCDEFGHIJKLMNOPQ
+
+
+Create a Systemd Service (Important for EC2)
+---------------------------------------------
+This allows the runner to auto-start after reboot.
+
+sudo ./svc.sh install
+sudo ./svc.sh start
+
+
+Check service status:
+----------------------
+sudo systemctl status actions.runner*
+
+
+If service is active → runner is ready.
