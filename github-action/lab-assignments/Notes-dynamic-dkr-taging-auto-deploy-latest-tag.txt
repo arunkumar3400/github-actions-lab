@@ -1,0 +1,34 @@
+Objective
+==========
+Modify your GitHub Actions workflow so that:
+
+The Docker image tag is generated dynamically (e.g., v23, build-105, or timestamp).
+
+HINT:
+====
+Modify build step to use a dynamic tag
+
+Generate a dynamic tag using one of the following:
+
+Option A — GitHub Run Number
+myapp:${{ github.run_number }}
+
+Option B — Short Git Commit SHA
+myapp:${{ github.sha }}
+
+
+Output Checklist:
+================
+
+Dynamic tag created
+  docker images | grep myapp
+
+Both tags pushed
+  docker pull myapp:<tag>
+
+EC2 is running the correct image
+  docker ps
+  docker inspect myapp | grep Image
+
+Health check
+  curl http://<EC2-IP>:8080/health
