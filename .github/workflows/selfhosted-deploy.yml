@@ -1,0 +1,32 @@
+name: Self-hosted Docker Deploy
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        working-directory: github-action/lab-assignments/CI-with-test
+        run: |
+          docker build -t ci-with-test:latest .
+
+      - name: Stop existing container (if any)
+        run: |
+          docker stop ci-with-test || true
+          docker rm ci-with-test || true
+
+      - name: Run new container
+        run: |
+          docker run -d \
+            --name ci-with-test \
+            -p 3000:3000 \
+            ci-with-test:latest
+
